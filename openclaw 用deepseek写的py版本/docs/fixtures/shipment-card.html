@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PyClaw 物流卡片样例</title>
+<style>
+  :root{
+    --bg:#0f1115; --panel:#161a21; --panel2:#1c222b; --line:#252c37;
+    --text:#e6e9ef; --muted:#8b95a5; --accent:#6ee7b7; --accent2:#60a5fa;
+    --radius:12px;
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);
+    font-family:system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif}
+  main{max-width:640px;margin:0 auto;padding:28px 20px 48px}
+  h1{font-size:18px;margin:0 0 6px}
+  .lead{color:var(--muted);font-size:13px;line-height:1.6;margin:0 0 18px}
+  .ship-card{background:var(--panel);border:1px solid var(--line);border-radius:14px;
+    padding:14px 16px 12px;margin:8px 0 12px}
+  .ship-top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+  .merchant{font-size:13px;font-weight:650;min-width:0}
+  .merchant a{color:var(--accent2);text-decoration:none}
+  .ord{color:var(--muted);font-weight:500;font-family:var(--mono);font-size:12px}
+  .stage{flex:0 0 auto;font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px}
+  .stage.arriving_today{color:#fde68a;background:#422006}
+  .stage.in_transit{color:#67e8f9;background:#083344}
+  .ship-status{font-size:16px;font-weight:700;margin:8px 0 2px}
+  .ship-sub{color:var(--muted);font-size:12px}
+  .ship-item{display:flex;gap:10px;margin-top:10px;align-items:center}
+  .thumb{width:44px;height:44px;border-radius:8px;display:flex;align-items:center;
+    justify-content:center;font-weight:700;flex:0 0 44px}
+  .item-title{font-size:13.5px}
+  .scan{font-size:12.5px;color:var(--muted);margin-top:8px;line-height:1.5}
+  .pickup{margin-top:8px;font-size:12.5px;background:#1c1917;color:#fde68a;border-radius:8px;padding:6px 8px}
+  .track{margin-top:8px;font-size:12px;font-family:var(--mono);color:var(--muted)}
+  .ship-source{margin-top:8px;font-size:11px;color:var(--muted)}
+  .gate-card{background:#1c1917;border:1px solid #44403c;border-radius:14px;padding:14px 16px;margin:18px 0 12px}
+  .gate-kicker{font-size:11px;font-weight:700;color:#fde68a;letter-spacing:.4px}
+  .gate-title{font-size:14.5px;margin-top:6px;line-height:1.5}
+  .gate-method{margin-top:6px;font-size:12.5px;color:#fcd34d}
+  .gate-foot{margin-top:8px;font-size:12px;color:var(--muted)}
+</style>
+</head>
+<body>
+<main>
+  <h1>物流卡片</h1>
+  <p class="lead">PyClaw WebChat 在 <code>lookup_orders</code> 返回后使用同一套布局。下面是演示数据，不是实时淘宝订单。</p>
+
+  <article class="ship-card">
+    <div class="ship-top">
+      <div class="merchant"><a href="https://www.taobao.com">淘宝</a><span class="ord"> · DEMO-TB-20261208-158</span></div>
+      <span class="stage arriving_today">今日到达</span>
+    </div>
+    <div class="ship-status">待取件（中通快递）</div>
+    <div class="ship-sub">预计 2026-12-08</div>
+    <div class="ship-item">
+      <div class="thumb" style="background:#16302a;color:#6ee7b7">耳</div>
+      <div>
+        <div class="item-title">无线降噪耳机 黑色</div>
+        <div class="ship-sub">× 1</div>
+      </div>
+    </div>
+    <div class="scan">2026-12-08 09:18 · 杭州市西湖区文三路菜鸟驿站（代收点） · 已放入代收点，请凭取件码取件</div>
+    <div class="pickup">取件后五位 57962</div>
+    <div class="track">中通快递</div>
+    <div class="ship-source">演示数据</div>
+  </article>
+
+  <article class="ship-card">
+    <div class="ship-top">
+      <div class="merchant"><a href="https://www.taobao.com">淘宝</a><span class="ord"> · DEMO-TB-20261203-881</span></div>
+      <span class="stage in_transit">运输中</span>
+    </div>
+    <div class="ship-status">运输中</div>
+    <div class="ship-sub">预计 2026-12-10</div>
+    <div class="ship-item">
+      <div class="thumb" style="background:#1e293b;color:#93c5fd">键</div>
+      <div>
+        <div class="item-title">机械键盘 87 键 青轴</div>
+        <div class="ship-sub">× 1</div>
+      </div>
+    </div>
+    <div class="scan">2026-12-07 21:06 · 上海转运中心 · 已发出，下一站杭州</div>
+    <div class="track">圆通速递 DEMO-YT-3129084412</div>
+    <div class="ship-source">演示数据</div>
+  </article>
+
+  <article class="gate-card">
+    <div class="gate-kicker">需要你本人登录</div>
+    <div class="gate-title">查看淘宝订单页需要你本人登录。助手不会保存 Cookie，也不会代你过验证码。</div>
+    <div class="gate-method">方式：扫码登录</div>
+    <div class="gate-foot">助手没有代为登录、确认收货、取消或付款。</div>
+  </article>
+</main>
+</body>
+</html>
