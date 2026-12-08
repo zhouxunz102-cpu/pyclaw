@@ -101,6 +101,12 @@ DEFAULT_CONFIG: dict[str, Any] = {
         # 额外技能目录（相对 workspace 或绝对路径）。
         "extra_dirs": [],
     },
+    "orders": {
+        # 为 true 时，lookup_orders 的 auto 会先读演示/已连接邮箱里的发货通知。
+        "email_connected": False,
+        # auto：邮箱 → 店铺连接器 → 演示数据。browser 只在用户明确要求打开订单页时用。
+        "default_source": "auto",
+    },
     "channels": {
         "telegram": {
             "enabled": False,

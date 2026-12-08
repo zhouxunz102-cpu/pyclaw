@@ -40,6 +40,19 @@ from .util import ensure_dir, now_iso
 
 logger = logging.getLogger("pyclaw.runtime")
 
+
+def _load_skills(config: Config) -> SkillLoader:
+    """工作区技能优先，包内 bundled_skills 只补没有同名的内置技能。"""
+    dirs: list[Path] = [config.paths.skills]
+    for extra in config.get("skills.extra_dirs", []) or []:
+        path = Path(str(extra)).expanduser()
+        dirs.append(path if path.is_absolute() else config.workspace / path)
+    loaded = SkillLoader(dirs).discover()
+    bundled = Path(__file__).resolve().parent / "bundled_skills"
+    if bundled.is_dir():
+        loaded.merge_missing(SkillLoader([bundled]).discover())
+    return loaded
+
 #: CLI 交互审批的回调签名：(request) -> bool
 ApprovalPrompt = Callable[[Any], bool]
 
@@ -71,11 +84,7 @@ class Runtime:
         self.policy = Policy(config)
         self.approvals = ApprovalManager(config, prompt=approval_prompt)
 
-        skill_dirs: list[Path] = [config.paths.skills]
-        for extra in config.get("skills.extra_dirs", []) or []:
-            path = Path(str(extra)).expanduser()
-            skill_dirs.append(path if path.is_absolute() else config.workspace / path)
-        self.skills = SkillLoader(skill_dirs).discover()
+        self.skills = _load_skills(config)
 
         self.registry = build_registry(config, self.policy, self.bus)
         self.provider = build_provider(config)

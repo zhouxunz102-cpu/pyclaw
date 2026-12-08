@@ -358,16 +358,20 @@ class ToolRegistry:
         result.meta.setdefault("tool", call.name)
         result.meta["duration_ms"] = round(duration * 1000, 1)
 
-        ctx.emit(
-            "tool.after",
-            {
-                "tool": call.name,
-                "ok": result.ok,
-                "duration_ms": result.meta["duration_ms"],
-                "session": ctx.session_key,
-                "preview": result.content[:200],
-            },
-        )
+        event_data: dict[str, Any] = {
+            "tool": call.name,
+            "ok": result.ok,
+            "duration_ms": result.meta["duration_ms"],
+            "session": ctx.session_key,
+            "preview": result.content[:200],
+            "display": result.display,
+        }
+        # 物流卡片 / 登录闸门要整包给前端，不能只靠被截断的 preview。
+        if result.display == "shipments" and result.meta.get("cards"):
+            event_data["cards"] = result.meta["cards"]
+        if result.display == "gate" and result.meta.get("gate"):
+            event_data["gate"] = result.meta["gate"]
+        ctx.emit("tool.after", event_data)
         return result
 
 

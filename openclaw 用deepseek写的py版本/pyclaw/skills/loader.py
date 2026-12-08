@@ -136,6 +136,20 @@ class SkillLoader:
 
     # -- 查询 ---------------------------------------------------------------
 
+    def merge_missing(self, other: "SkillLoader") -> "SkillLoader":
+        """补入 other 里还没有的技能。同名保持先加载的版本，且不记重名错误。
+
+        用于「工作区优先、内置技能兜底」：用户自己写了同名 SKILL.md 就覆盖内置说明，
+        启动时也不会因为内置副本再刷一条重名警告。
+        """
+        for name, skill in other._skills.items():
+            if name not in self._skills:
+                self._skills[name] = skill
+        for err in other.errors:
+            if err not in self.errors:
+                self.errors.append(err)
+        return self
+
     def get(self, name: str) -> Skill | None:
         return self._skills.get(name)
 

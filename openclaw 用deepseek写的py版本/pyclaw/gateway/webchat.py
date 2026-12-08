@@ -77,6 +77,36 @@ WEBCHAT_HTML = r"""<!doctype html>
     padding:5px 9px;margin:6px 0;white-space:pre-wrap;overflow-wrap:anywhere}
   .tool.err{border-left-color:var(--danger);color:#fca5a5}
   .meta{font-size:11px;color:var(--muted);margin-top:6px}
+  /* 物流卡片：沿用深色面板，阶段用色块区分 */
+  .ship-card{background:var(--panel);border:1px solid var(--line);border-radius:14px;
+    padding:14px 16px 12px;margin:8px 0 12px}
+  .ship-top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+  .merchant{font-size:13px;font-weight:650;min-width:0}
+  .merchant .ord{color:var(--muted);font-weight:500;font-family:var(--mono);font-size:12px}
+  .stage{flex:0 0 auto;font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px;
+    letter-spacing:.2px}
+  .stage.placed{color:#93c5fd;background:#172554}
+  .stage.in_transit{color:#67e8f9;background:#083344}
+  .stage.arriving_today{color:#fde68a;background:#422006}
+  .stage.delivered{color:#6ee7b7;background:#052e24}
+  .stage.delayed{color:#fdba74;background:#431407}
+  .stage.cancelled{color:#fca5a5;background:#450a0a}
+  .ship-status{font-size:16px;font-weight:700;margin:8px 0 2px;line-height:1.35}
+  .ship-sub{color:var(--muted);font-size:12px}
+  .ship-item{display:flex;gap:10px;margin-top:10px;align-items:center}
+  .thumb{width:44px;height:44px;border-radius:8px;background:#0b0e13;object-fit:cover;flex:0 0 44px}
+  .thumb.ph{display:flex;align-items:center;justify-content:center;color:var(--accent);
+    font-weight:700;border:1px solid var(--line)}
+  .item-title{font-size:13.5px}
+  .scan{font-size:12.5px;color:var(--muted);margin-top:8px;line-height:1.5}
+  .pickup{margin-top:8px;font-size:12.5px;background:#1c1917;color:#fde68a;border-radius:8px;padding:6px 8px}
+  .track{margin-top:8px;font-size:12px;font-family:var(--mono);color:var(--muted)}
+  .ship-source{margin-top:8px;font-size:11px;color:var(--muted)}
+  .gate-card{background:#1c1917;border:1px solid #44403c;border-radius:14px;padding:14px 16px;margin:8px 0 12px}
+  .gate-kicker{font-size:11px;font-weight:700;color:#fde68a;letter-spacing:.4px}
+  .gate-title{font-size:14.5px;margin-top:6px;line-height:1.5}
+  .gate-method{margin-top:6px;font-size:12.5px;color:#fcd34d}
+  .gate-foot{margin-top:8px;font-size:12px;color:var(--muted)}
   /* 输入区 */
   #composer{padding:12px 18px 18px;border-top:1px solid var(--line);background:var(--panel)}
   .box{max-width:820px;margin:0 auto;background:var(--panel2);border:1px solid var(--line);
@@ -114,12 +144,13 @@ WEBCHAT_HTML = r"""<!doctype html>
       <textarea id="input" rows="1" placeholder="让 PyClaw 做点什么…（Enter 发送 / Shift+Enter 换行）"></textarea>
       <button id="send">发送</button>
     </div>
-    <div class="hint">工具调用会显示在回答上方。危险操作（如 exec）可能需要审批。</div>
+    <div class="hint">工具调用会显示在回答上方。试试「查一下最近快递」。确认收货、取消和付款不会代为执行。</div>
   </div>
 </main>
 
 <script>
 "use strict";
+const DEMO_SHIPMENTS = null;
 const $ = (s) => document.querySelector(s);
 const params = new URLSearchParams(location.search);
 const TOKEN = params.get("token") || "";
@@ -184,6 +215,103 @@ function addTool(text, isErr) {
   scrollBottom();
   return div;
 }
+const STAGE_LABEL = {
+  placed: "待发货",
+  in_transit: "运输中",
+  arriving_today: "今日到达",
+  delivered: "已送达",
+  delayed: "延误",
+  cancelled: "已取消",
+};
+const SOURCE_LABEL = {
+  mock: "演示数据",
+  email: "来自发货邮件",
+  taobao_orders_page: "淘宝订单页",
+};
+function safeHttp(url) {
+  const u = String(url || "");
+  return /^https?:\/\//i.test(u) ? u : "";
+}
+function safeImage(url) {
+  const u = String(url || "");
+  if (/^https?:\/\//i.test(u)) return u;
+  if (/^data:image\/(png|jpe?g|gif|webp|svg\+xml)[;,]/i.test(u)) return u;
+  return "";
+}
+function renderShipments(cards) {
+  (cards || []).forEach((s) => {
+    if (!s || typeof s !== "object") return;
+    const stage = STAGE_LABEL[s.stage] ? s.stage : "in_transit";
+    const merchant = (s.merchant && s.merchant.name) || "商家";
+    const merchantUrl = safeHttp(s.merchant && s.merchant.url);
+    const item = (s.items && s.items[0]) || {};
+    const img = safeImage(item.imageUrl);
+    const track = s.tracking || {};
+    const trackUrl = safeHttp(track.url);
+    const scan = s.lastScan || {};
+    const scanLine = [scan.time, scan.place, scan.summary].filter(Boolean).join(" · ");
+    const el = document.createElement("div");
+    el.className = "ship-card";
+    const nameHtml = merchantUrl
+      ? '<a href="' + esc(merchantUrl) + '" target="_blank" rel="noreferrer">' + esc(merchant) + "</a>"
+      : esc(merchant);
+    let html = '<div class="ship-top"><div class="merchant">' + nameHtml
+      + (s.orderNumber ? '<span class="ord"> · ' + esc(s.orderNumber) + "</span>" : "")
+      + '</div><span class="stage ' + stage + '">' + esc(STAGE_LABEL[stage]) + "</span></div>";
+    html += '<div class="ship-status">' + esc(s.status || "") + "</div>";
+    if (s.expectedDeliveryDate) html += '<div class="ship-sub">预计 ' + esc(s.expectedDeliveryDate) + "</div>";
+    if (item.title) {
+      html += '<div class="ship-item">';
+      html += img
+        ? '<img class="thumb" alt="" src="' + esc(img) + '">'
+        : '<div class="thumb ph">' + esc(String(item.title).slice(0, 1)) + "</div>";
+      html += '<div><div class="item-title">' + esc(item.title) + "</div>"
+        + '<div class="ship-sub">× ' + esc(item.quantity || 1) + "</div></div></div>";
+    }
+    if (scanLine) html += '<div class="scan">' + esc(scanLine) + "</div>";
+    if (s.pickupHint) html += '<div class="pickup">' + esc(s.pickupHint) + "</div>";
+    if (track.carrier || track.number) {
+      const label = [track.carrier, track.number].filter(Boolean).join(" ");
+      html += '<div class="track">' + (trackUrl
+        ? '<a href="' + esc(trackUrl) + '" target="_blank" rel="noreferrer">' + esc(label) + "</a>"
+        : esc(label)) + "</div>";
+    }
+    if (SOURCE_LABEL[s.source]) html += '<div class="ship-source">' + esc(SOURCE_LABEL[s.source]) + "</div>";
+    el.innerHTML = html;
+    $("#stream").appendChild(el);
+  });
+  scrollBottom();
+}
+function renderGate(gate) {
+  if (!gate || typeof gate !== "object") return;
+  const el = document.createElement("div");
+  el.className = "gate-card";
+  const signIn = gate.needs_sign_in || gate.kind === "needs_sign_in";
+  const methodMap = { qr: "扫码登录", captcha: "验证码", password: "账号登录" };
+  const method = gate.method ? ("方式：" + (methodMap[gate.method] || gate.method)) : "";
+  el.innerHTML =
+    '<div class="gate-kicker">' + (signIn ? "需要你本人登录" : "需要你本人确认") + "</div>"
+    + '<div class="gate-title">' + esc(gate.reason || "此操作不会自动执行") + "</div>"
+    + (method ? '<div class="gate-method">' + esc(method) + "</div>" : "")
+    + '<div class="gate-foot">助手没有代为登录、确认收货、取消或付款。</div>';
+  $("#stream").appendChild(el);
+  scrollBottom();
+}
+function extractPayload(text) {
+  const raw = String(text || "");
+  const matched = raw.match(/```json\n([\s\S]*?)```/);
+  if (!matched) return null;
+  try { return JSON.parse(matched[1]); } catch (e) { return null; }
+}
+function renderStoredTool(message) {
+  const payload = extractPayload(message && message.content);
+  if (!payload) return;
+  if (payload.kind === "shipments" && payload.shipments && payload.shipments.length) {
+    renderShipments(payload.shipments);
+  } else if (payload.kind === "needs_sign_in" || payload.kind === "needs_approval") {
+    renderGate(payload);
+  }
+}
 function scrollBottom() {
   const box = $("#messages");
   box.scrollTop = box.scrollHeight;
@@ -225,6 +353,7 @@ async function switchSession(key, title) {
     const data = await api("/api/sessions/" + encodeURIComponent(key) + "/messages?limit=60");
     (data.messages || []).forEach((m) => {
       if (m.role === "user") addMsg("user", m.content);
+      else if (m.role === "tool") renderStoredTool(m);
       else if (m.role === "assistant" && m.content) addMsg("assistant", m.content);
     });
   } catch (e) {
@@ -270,6 +399,14 @@ function handleSSE(block) {
       break;
     }
     case "tool.after": {
+      if (payload.display === "shipments" && Array.isArray(payload.cards) && payload.cards.length) {
+        renderShipments(payload.cards);
+        break;
+      }
+      if (payload.display === "gate" && payload.gate) {
+        renderGate(payload.gate);
+        break;
+      }
       if (!payload.ok) addTool("✗ " + payload.tool + " 失败：" + (payload.preview || "").slice(0, 160), true);
       break;
     }
@@ -363,10 +500,16 @@ $("#input").addEventListener("input", (e) => {
         $("#toptitle").textContent = "主会话";
         (data.messages || []).forEach((m) => {
           if (m.role === "user") addMsg("user", m.content);
+          else if (m.role === "tool") renderStoredTool(m);
           else if (m.role === "assistant" && m.content) addMsg("assistant", m.content);
         });
       }
     } catch (e) { /* 没有主会话就算了 */ }
+  }
+  if (params.get("demo") === "orders" && Array.isArray(DEMO_SHIPMENTS) && DEMO_SHIPMENTS.length) {
+    addMsg("user", "查一下最近快递");
+    renderShipments(DEMO_SHIPMENTS);
+    addMsg("assistant", "以上是离线演示物流（source 为 mock），没有连接淘宝账号，也没有编造未知运单号。");
   }
   $("#input").focus();
 })();
@@ -374,3 +517,14 @@ $("#input").addEventListener("input", (e) => {
 </body>
 </html>
 """
+
+
+def webchat_page() -> str:
+    """把演示物流注进页面，``?demo=orders`` 不经过模型也能看到卡片。"""
+    from ..orders.providers import demo_shipments_json
+
+    anchor = "const DEMO_SHIPMENTS = null;"
+    injected = "const DEMO_SHIPMENTS = " + demo_shipments_json() + ";"
+    if anchor not in WEBCHAT_HTML:
+        return WEBCHAT_HTML
+    return WEBCHAT_HTML.replace(anchor, injected, 1)

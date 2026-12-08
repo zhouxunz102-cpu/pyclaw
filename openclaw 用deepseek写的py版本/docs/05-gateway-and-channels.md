@@ -90,6 +90,8 @@ event: message.delta    {"text": "我调用了工具 `list_dir`…"}
 event: done             {"reply": "…", "steps": 2, "tool_calls": 1, "duration_sec": 0.08}
 ```
 
+`lookup_orders` / `get_shipment_status` 的 `tool.after` 会多带 `display: "shipments"` 和 `cards`（完整物流 JSON）。WebChat 据此画物流卡片，而不是把 JSON 当普通工具文本。登录或确认收货则是 `display: "gate"`。见 [09 订单与物流](09-orders-and-tracking.md)。
+
 服务端实现的关键只有三行：
 
 ```python

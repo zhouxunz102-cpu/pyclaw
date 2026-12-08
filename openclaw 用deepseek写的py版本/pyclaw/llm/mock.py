@@ -19,6 +19,7 @@ import re
 import threading
 
 from ..agent.types import LLMResponse, Message, ToolCall
+from ..orders.router import classify_message
 from .base import DeltaCallback, LLMProvider
 
 _HELP = """我是 PyClaw 的**离线演示模型**（mock provider），没有连接真实大模型。
@@ -29,6 +30,7 @@ _HELP = """我是 PyClaw 的**离线演示模型**（mock provider），没有�
   - `搜索 python asyncio`     → 调 web_search（需要联网）
   - `记住 我的项目叫 PyClaw`   → 调 memory_write
   - `现在几点`                → 调 exec
+  - `查一下最近快递`          → 调 lookup_orders（物流卡片）
 
 要接真实模型，把配置里的 agent.provider 改成 deepseek（或 openai/ollama），
 并设置对应环境变量即可，详见 README「接入真实模型」一节。"""
@@ -102,6 +104,19 @@ class MockProvider(LLMProvider):
                 return None
             return ToolCall(id=f"mock_{name}", name=name, arguments=args, raw_arguments="")
 
+        decision = classify_message(text)
+        if decision.kind == "orders":
+            if decision.action in ("confirm_receipt", "cancel", "pay"):
+                args: dict = {"action": decision.action}
+                if decision.order_number:
+                    args["order_number"] = decision.order_number
+                return pick("order_action", args)
+            if decision.action == "sign_in":
+                return pick("lookup_orders", {"query": text, "source": "browser"})
+            if decision.action == "email":
+                return pick("search_mail", {"query": text})
+            return pick("lookup_orders", {"query": text, "source": "auto"})
+
         if any(k in text_l for k in ("列出", "目录", "ls", "文件列表")):
             return pick("list_dir", {"path": "."})
         m = re.search(r"(?:读一下|读取|打开|read|cat)\s*[《\"']?([^\s，。\"'》]+)", text)
@@ -124,6 +139,19 @@ class MockProvider(LLMProvider):
             return "工具没有返回内容。"
         if body.startswith("错误："):
             return f"{body}\n\n（演示模型不会自动重试；真实模型通常会根据错误调整参数再试一次。）"
+        if msg.name == "order_action" or "needs_approval" in body[:800]:
+            return "确认收货、取消订单和付款需要你本人在商家页面操作。我没有代为执行。"
+        if msg.name in ("lookup_orders", "get_shipment_status") and "needs_sign_in" in body[:800]:
+            return "查看真实订单页需要你本人登录（扫码或验证码）。我没有登录，也没有编造物流。"
+        if msg.name in ("lookup_orders", "get_shipment_status", "search_mail"):
+            bullets = [ln for ln in body.splitlines() if ln.startswith("- ")]
+            head = body.split("```", 1)[0].strip()
+            if bullets:
+                return (
+                    "查到这些物流。聊天里的卡片是同一份数据；以 DEMO- 开头的单号是演示数据，不是实时淘宝订单：\n\n"
+                    + "\n".join(bullets)
+                )
+            return head or "没有查到物流记录，我不会编造运单号。"
         lines = body.splitlines()
         shown = "\n".join(lines[:20])
         more = f"\n…（共 {len(lines)} 行，已截断展示）" if len(lines) > 20 else ""

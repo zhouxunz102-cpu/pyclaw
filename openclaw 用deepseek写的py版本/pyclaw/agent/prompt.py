@@ -58,6 +58,7 @@ def build_system_prompt(
     channel: str = "cli",
     omitted_messages: int = 0,
     is_subagent: bool = False,
+    route_hint: str = "",
 ) -> str:
     """组装完整的系统提示词。纯函数，便于测试与缓存。"""
     workspace = Path(config.workspace)
@@ -99,6 +100,9 @@ def build_system_prompt(
 
     if skills_index:
         sections.append(skills_index)
+
+    if route_hint.strip():
+        sections.append(route_hint.strip())
 
     # 运行时信息（易变，放后面）
     now = datetime.now().astimezone()

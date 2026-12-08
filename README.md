@@ -65,6 +65,7 @@ python3 -m pyclaw chat  --home .pyclaw
 你 › 列出当前目录
 你 › 读一下 AGENTS.md
 你 › 记住 我的项目叫 PyClaw
+你 › 查一下最近快递
 你 › /tools
 你 › /exit
 ```
@@ -157,6 +158,7 @@ PyClaw Gateway 已启动
 
 浏览器打开那个带 token 的 URL 即可。界面右侧是会话列表，中间是对话流；
 工具调用会以独立小卡片实时出现（`▸ read_file {...}`），出错会标红。
+物流查询会画成独立的订单卡片（商家、阶段色标、状态、预计送达、商品、最新扫描、取件提示）。
 
 网页只是一个普通 HTTP 客户端，你也可以直接调 API：
 
@@ -192,6 +194,18 @@ curl -N http://127.0.0.1:18789/api/chat/stream \
 认证：配置了 `gateway.token` 时，所有请求需带 `Authorization: Bearer <token>`
 或 `?token=`（SSE/EventSource 无法加 header，只能走 query）。
 未配置 token 时**只允许本机回环地址**访问。
+
+### 查快递
+
+在对话里说「查一下最近快递」「我的快递到哪了」「最近淘宝买的东西到了吗」「订单物流」。
+默认没有淘宝登录，`lookup_orders` 返回两条演示物流（其中一条是代收点待取件），WebChat 画成卡片。
+
+不想等模型时，打开 `/?token=<token>&demo=orders`。静态样例见
+[docs/fixtures/shipment-card.html](docs/fixtures/shipment-card.html)，说明见
+[docs/09-orders-and-tracking.md](docs/09-orders-and-tracking.md)。
+
+演示单号以 `DEMO-` 开头。未知运单号不会被编造；确认收货、取消订单、付款不会代为执行；
+打开淘宝订单页会返回「需要你本人登录」，而不是去抓登录后的页面。
 
 ---
 
@@ -259,6 +273,7 @@ curl -N http://127.0.0.1:18789/api/chat/stream \
 │   │   ├── fs_tools.py      # read/write/edit/list/glob/grep
 │   │   ├── exec_tool.py     # shell 执行（审批 + 超时）
 │   │   ├── web_tools.py     # fetch / search（含 SSRF 防护）
+│   │   ├── order_tools.py   # 物流查询与确认收货闸门
 │   │   ├── memory_tools.py  # 记忆读写
 │   │   ├── session_tools.py # 会话检索
 │   │   ├── cron_tools.py    # 定时任务管理
@@ -271,6 +286,8 @@ curl -N http://127.0.0.1:18789/api/chat/stream \
 │   │
 │   ├── memory/store.py      # ★ MEMORY.md + SQLite + 检索
 │   ├── skills/loader.py     # SKILL.md 解析与索引
+│   ├── bundled_skills/      # 内置技能（orders-tracking）
+│   ├── orders/              # 物流路由、状态映射、演示数据
 │   │
 │   ├── gateway/
 │   │   ├── server.py        # ★ HTTP 路由 + SSE
@@ -282,8 +299,8 @@ curl -N http://127.0.0.1:18789/api/chat/stream \
 │   │
 │   └── automation/cron.py   # ★ cron 解析 + 调度线程
 │
-├── tests/                   # 90 个单元测试（unittest，无外部依赖）
-├── docs/                    # 8 篇教程，从架构到路线图
+├── tests/                   # 单元测试（unittest，无外部依赖）
+├── docs/                    # 教程，从架构到物流卡片
 ├── .pyclaw/                 # 示例数据目录（已初始化，可直接 chat）
 ├── pyproject.toml
 └── README.md
@@ -454,6 +471,7 @@ CLI 已把 stdout 切到 UTF-8。若仍乱码，执行 `chcp 65001`，或用 Win
 | [06 技能系统](docs/06-skills.md) | SKILL.md 规范、渐进式披露、写技能的技巧 |
 | [07 学习路径](docs/07-learning-path.md) | 阅读顺序、12 个实验、调试清单、常见坑 |
 | [08 迭代路线](docs/08-roadmap.md) | 四个阶段的升级方案与验收标准 |
+| [09 订单与物流](docs/09-orders-and-tracking.md) | 快递意图、演示数据、WebChat 物流卡片 |
 
 ---
 

@@ -16,6 +16,10 @@
 | system | `exec` | 写 | **是** | 白名单外需批准；超时杀进程 |
 | web | `web_fetch` | 读 | 否 | HTML→文本，SSRF 防护 |
 | web | `web_search` | 读 | 否 | DuckDuckGo HTML 解析 |
+| orders | `search_mail` | 读 | 否 | 发货邮件；未连接邮箱时返回空，不编造 |
+| orders | `lookup_orders` | 读 | 否 | 近期物流卡片；默认为演示数据 |
+| orders | `get_shipment_status` | 读 | 否 | 按订单号/运单号查一条，查不到不编造 |
+| orders | `order_action` | 读 | 否 | 确认收货/取消/付款的闸门，不执行 |
 | memory | `memory_write` | 写 | 否 | 去重，同步 MEMORY.md |
 | memory | `memory_search` | 读 | 否 | FTS5 优先，LIKE 兜底 |
 | session | `sessions_list` | 读 | 否 | 最近会话 |

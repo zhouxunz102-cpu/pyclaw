@@ -84,6 +84,8 @@ AGENTS_MD = """# AGENTS.md — 工作规程
 - 改文件优先 `edit_file`（精确替换），整篇重写才用 `write_file`。
 - 需要跑命令时用 `exec`，一次一条，命令要幂等、可回滚。
 - 查资料先 `web_search` 再 `web_fetch` 读正文；引用要给链接。
+- 查快递、订单、取件用 `lookup_orders` / `get_shipment_status`。不要编造运单号。
+  确认收货、取消订单、付款只走 `order_action`，并且不要声称已经完成。
 - 需要多步独立调研时，用 `subagent` 把子任务派出去，自己汇总结果。
 
 ## 回答格式
@@ -114,6 +116,10 @@ TOOLS_MD = """# TOOLS.md — 工具速查（人类阅读用）
 | exec | 执行 shell 命令 | 通常需要 |
 | web_fetch | 抓网页转文本 | 否 |
 | web_search | 搜索（DuckDuckGo） | 否 |
+| search_mail | 搜索发货邮件（未连接则为空） | 否 |
+| lookup_orders | 查近期物流，WebChat 画成卡片 | 否 |
+| get_shipment_status | 按订单号/运单号查一条 | 否 |
+| order_action | 确认收货/取消/付款的闸门（不执行） | 否（直接拒绝代办） |
 | memory_write | 写入长期记忆 | 否 |
 | memory_search | 检索记忆 | 否 |
 | sessions_list | 列出会话 | 否 |
