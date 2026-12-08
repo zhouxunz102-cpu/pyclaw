@@ -40,6 +40,7 @@ from ..config import Config
 from ..events import EventBus
 from ..llm.base import LLMProvider, ProviderError
 from ..memory.store import MemoryStore, format_recall
+from ..orders.router import classify_message, route_hint_for
 from ..security import ApprovalManager, Policy
 from ..skills.loader import SkillLoader
 from ..tools.base import ToolContext, ToolRegistry
@@ -243,6 +244,13 @@ class Agent:
         result.steps = 0
         result.tool_calls = 0
         recent_signatures: list[str] = []
+        route = classify_message(text)
+        if route.kind == "orders":
+            self._emit(
+                "route.classified",
+                {"session": session_key, "route": route.to_dict()},
+                on_event,
+            )
         tool_ctx = ToolContext(
             config=self.config,
             policy=self.policy,
@@ -396,6 +404,7 @@ class Agent:
             channel=channel,
             omitted_messages=trimmed.omitted,
             is_subagent=is_subagent,
+            route_hint=route_hint_for(query),
         )
         messages = [Message.system(system_prompt)] + trimmed.messages
         tokens = messages_tokens([m.to_api() for m in messages])

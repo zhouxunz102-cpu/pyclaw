@@ -37,6 +37,9 @@ Documentation = "https://docs.openclaw.ai"
 [tool.setuptools.packages.find]
 include = ["pyclaw*"]
 
+[tool.setuptools.package-data]
+pyclaw = ["bundled_skills/orders-tracking/SKILL.md"]
+
 [tool.ruff]
 line-length = 100
 target-version = "py310"

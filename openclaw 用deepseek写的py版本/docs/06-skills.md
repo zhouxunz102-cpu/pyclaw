@@ -214,7 +214,14 @@ assert loader.errors == []
 坏技能必须被记录而不是崩溃：缺 `description`、正文空、YAML 头没闭合、
 重名——本项目的 `tests/test_skills.py` 覆盖了这些。
 
-## 10. 练习
+## 10. 内置技能
+
+`pyclaw/bundled_skills/` 里的技能随代码一起加载，不依赖用户已经跑过 `onboard`。
+工作区 `skills/` 里的同名技能优先，且不会因为内置副本再报「重名」。
+
+当前内置：`orders-tracking`（查快递 / 订单物流）。用法见 [09 订单与物流](09-orders-and-tracking.md)。
+
+## 11. 练习
 
 1. 给项目写 3 个技能：`code-review`、`release`、`daily-standup`。
 2. 实现热加载：每轮 `build_context` 前对比目录 mtime，变了就 `discover()`。

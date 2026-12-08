@@ -66,6 +66,7 @@
 | `security/*` | 能不能做、要不要问人 | 具体怎么做 |
 | `memory/store.py` | 长期事实的存取与检索 | 何时记（由模型决定） |
 | `skills/loader.py` | 解析 SKILL.md、生成索引 | 执行技能（技能是说明书） |
+| `orders/` | 物流意图、状态映射、演示数据 | 登录淘宝、代确认收货 |
 | `automation/cron.py` | 调度与持久化 | 被调度的任务内容 |
 | `events.py` / `hooks.py` | 事件广播、插件加载 | 业务逻辑 |
 

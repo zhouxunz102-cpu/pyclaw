@@ -45,7 +45,7 @@ from typing import Any
 from .. import __version__
 from ..agent.types import Event
 from ..runtime import Runtime
-from .webchat import WEBCHAT_HTML
+from .webchat import webchat_page
 
 logger = logging.getLogger("pyclaw.gateway")
 
@@ -169,7 +169,7 @@ def _make_handler(gateway: GatewayServer):
 
             # 静态页面
             if method == "GET" and path == "/":
-                self._html(WEBCHAT_HTML)
+                self._html(webchat_page())
                 return
             if method == "GET" and path == "/favicon.ico":
                 self._send_status(HTTPStatus.NO_CONTENT)

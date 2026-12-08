@@ -24,6 +24,7 @@ from .fs_tools import (
     WriteFileTool,
 )
 from .memory_tools import MemorySearchTool, MemoryWriteTool
+from .order_tools import GetShipmentStatusTool, LookupOrdersTool, OrderActionTool, SearchMailTool
 from .session_tools import SessionHistoryTool, SessionSearchTool, SessionsListTool
 from .skill_tools import SkillListTool, SkillReadTool
 from .subagent_tool import SubagentTool
@@ -49,6 +50,11 @@ def build_registry(config: Config, policy: Policy, bus: EventBus | None = None) 
             # 网络
             WebFetchTool(),
             WebSearchTool(),
+            # 订单 / 物流（演示数据 + 登录闸门，不抓取淘宝私有接口）
+            SearchMailTool(),
+            LookupOrdersTool(),
+            GetShipmentStatusTool(),
+            OrderActionTool(),
             # 记忆
             MemoryWriteTool(),
             MemorySearchTool(),
