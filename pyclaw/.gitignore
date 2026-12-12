@@ -1,0 +1,33 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+venv/
+
+# 运行数据（会话、记忆、日志、网关 token 都在这里）
+.pyclaw/
+.pyclaw-desktop-dev/
+.pyclaw-web/
+pyclaw-webchat-demo-heat/
+desktop-webview/
+.test-tmp/
+
+# 密钥
+.env
+.env.local
+
+# 测试与工具缓存
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# 编辑器 / 系统
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+/screenshots/live-*.png

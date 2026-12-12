@@ -1,0 +1,29 @@
+---
+description: 功能迭代必须可解耦：模块边界、开关、桌面与网关分层
+alwaysApply: true
+---
+
+# 解耦式迭代（用户约定）
+
+钊要求：**一切功能更新与迭代必须在可解耦的前提下进行**。实施时遵守：
+
+## 分层与边界
+
+1. **领域逻辑**放在独立包（如 `publish/`、`orders/`、`llm/`），不塞进 `desktop/window.py` 或 `gateway/server.py` 大段业务。
+2. **功能模块**优先走 `pyclaw/features/*` 的 `FeatureModule`：`register_tools`、`dispatch_http`，并用 `features.<id>` 开关（见 `docs/12-feature-modules.md`）。
+3. **桌面客户端**通过 `desktop/client.py`（Gateway REST/SSE）和 `desktop/api/*` 访问能力；UI 壳层（`window.py`、侧栏面板）只组装与展示，不重复实现网关业务规则。
+4. **网关**负责 HTTP/SSE、鉴权、组装 runtime；新路由优先委派到模块的 `dispatch_http` 或已有子包，而非在 `server.py` 里堆逻辑。
+
+## 改动习惯
+
+- 新能力：新模块或扩展现有模块接口；避免跨层直接 import 深层实现（桌面 ↔ agent 绕过 gateway 的捷径除非已有先例且必要）。
+- 改 UI：优先改对应面板/API 客户端；需要新数据时先加/扩 API，再改桌面。
+- 默认交付面是 **Tk 桌面**；Web 不得作为唯一挂载点（与用户「桌面优先」约定一致）。
+- 单 PR/单次改动尽量 **单域、可单独关掉**（feature 关=false 时工具与路由不注册，核心仍可用）。
+
+## 重构导向
+
+- `window.py` 过胖时，把发稿/物流/侧栏等迁向 `desktop/features/` 或现有 `rail_panels` / API 层，而不是继续加长单文件。
+- 与 WebChat 共用行为只共享 **REST 契约与后端**，不强行共用 UI 代码（除非用户明确要求）。
+
+新增或做大功能前，先想：**能否用 feature 开关摘掉、能否不动其它模块、桌面是否只消费 API**。

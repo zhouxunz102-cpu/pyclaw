@@ -26,7 +26,11 @@ class TestChannelReading(unittest.TestCase):
     def setUp(self):
         home = TempHome()
         self.addCleanup(home.cleanup)
-        self.gateway = GatewayServer(home.runtime(gateway={"managed_access": True}), host="127.0.0.1", port=0)
+        self.gateway = GatewayServer(
+            home.runtime(gateway={"managed_access": True}, features={"team": True}),
+            host="127.0.0.1",
+            port=0,
+        )
         self.gateway.start(block=False)
         self.addCleanup(self.gateway.stop)
         store = self.gateway.managed.store

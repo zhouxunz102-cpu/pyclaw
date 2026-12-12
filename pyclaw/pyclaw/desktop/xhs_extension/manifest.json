@@ -1,0 +1,16 @@
+{
+  "manifest_version": 3,
+  "name": "PyClaw 小红书作品只读连接",
+  "version": "1.0.0",
+  "host_permissions": [
+    "https://creator.xiaohongshu.com/*",
+    "http://127.0.0.1/*"
+  ],
+  "permissions": ["scripting", "activeTab"],
+  "action": {
+    "default_popup": "popup.html"
+  },
+  "background": {
+    "service_worker": "worker.js"
+  }
+}

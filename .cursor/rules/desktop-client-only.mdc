@@ -1,0 +1,17 @@
+---
+description: 钊的偏好：默认只维护 Tk 桌面客户端，不主动启用网页工作台
+alwaysApply: true
+---
+
+# PyClaw 桌面优先（用户约定）
+
+除非用户**明确要求**网页版 / Grok Build Web 壳 / `webchat` / `/build` / `--ui build`，否则：
+
+1. **启动与日常开发**以 Tk 桌面客户端为准：`pyclaw/desktop/window.py` 及相关模块（`theme.py`、`models_panel.py`、`settings_window.py`、`integrations.py` 等）。
+2. **功能与 UX 改动**只落在桌面客户端；不要默认改 `gateway/webchat.py`、`gateway/build_shell.py` 或把 Web 页当作主交付。
+3. **不要**在未要求时建议或自动启动 `--ui build`、浏览器 `/build`、或「PyClaw 网关」托盘 Web 壳。
+4. Web 相关代码可保留作可选/教学用途；用户点名时再动。
+
+默认启动命令：`python -m pyclaw desktop --home <home>`（`--ui tk` 为隐含默认）。
+
+与 **解耦式迭代** 约定同用：见 `decoupled-iteration.mdc`。

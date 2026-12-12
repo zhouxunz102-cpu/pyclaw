@@ -7,15 +7,15 @@ import webbrowser
 from tkinter import ttk
 
 from .client import GatewayClient, GatewayError
+from .theme import FONT, PALETTE as THEME
 
 
 REGIONS = {"all": "全部", "domestic": "国内", "overseas": "海外"}
 PALETTE = {
-    "panel": "#f7f7f6", "card": "#ffffff", "line": "#e6e6e4",
-    "ink": "#1c1c1c", "secondary": "#6f6f6c", "accent": "#1d684c",
-    "active": "#f3f3f1", "ochre": "#6f6f6c", "ochre_bg": "#f7f7f6",
+    "panel": THEME["paper"], "card": THEME["white"], "line": THEME["line"],
+    "ink": THEME["text"], "secondary": THEME["muted"], "accent": THEME["accent"],
+    "active": THEME["accent_soft"], "ochre": THEME["muted"], "ochre_bg": THEME["rail"],
 }
-FONT = "Microsoft YaHei UI"
 
 
 # 按地区、类别和搜索文本筛选渠道，保留目录中的编排顺序。

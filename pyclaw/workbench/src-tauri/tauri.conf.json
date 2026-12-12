@@ -1,0 +1,7 @@
+{
+  "productName": "PyClaw",
+  "identifier": "com.pyclaw.studio",
+  "version": "0.1.0",
+  "app": { "windows": [] },
+  "bundle": { "active": false }
+}
